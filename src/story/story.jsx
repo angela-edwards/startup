@@ -99,7 +99,7 @@ export function Story() {
 
     //keeps track of scenes
     const [visitedScenes, setVisitedScenes] = useState(() => {
-        const savedScenes = localStorage.getItem('dtVistedScenes');
+        const savedScenes = localStorage.getItem('dtVisitedScenes');
 
         if (savedScenes) {
             return JSON.parse(savedScenes);
