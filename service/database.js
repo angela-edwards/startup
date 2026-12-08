@@ -1,6 +1,5 @@
 const { MongoClient } = require('mongodb');
 const config = require('./dbConfig.json');
-const { useRouteLoaderData } = require('react-router-dom');
 
 const url = `mongodb+srv://${config.userName}:${config.password}@${config.hostname}`;
 
