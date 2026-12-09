@@ -9,6 +9,7 @@ import { Menu } from './menu/menu';
 import { Loading } from './loading/loading';
 import { Story } from './story/story';
 import { Friends } from './friends/friends';
+import { MultiplayerProvider } from './multiplayer';
 
 export default function App() {
     return (
@@ -27,17 +28,18 @@ export default function App() {
                     </nav>
                 </header>
 
-                <Routes>
-                    <Route path='/' element={<Loading />} exact />
-                    <Route path='/login' element={<Login />} />
-                    <Route path='/character' element={<Character />} />
-                    <Route path='/menu' element={<Menu />} />
-                    <Route path='/story' element={<Story />} />
-                    <Route path='/friends' element={<Friends />} />
-                    <Route path='*' element={<NotFound />} />
-                    
-                </Routes>
-
+                <MultiplayerProvider>
+                    <Routes>
+                        <Route path='/' element={<Loading />} exact />
+                        <Route path='/login' element={<Login />} />
+                        <Route path='/character' element={<Character />} />
+                        <Route path='/menu' element={<Menu />} />
+                        <Route path='/story' element={<Story />} />
+                        <Route path='/friends' element={<Friends />} />
+                        <Route path='*' element={<NotFound />} />
+                    </Routes>
+                </MultiplayerProvider>
+                
                 <footer className="menu-footer">
                     <span>Angela Edwards</span>
                     <a href="https://github.com/angela-edwards/startup" target="_blank" rel="noreferrer">GitHub</a>

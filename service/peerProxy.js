@@ -195,6 +195,8 @@ function handleMessage(socket, message) {
         }
 
         room.started = true;
+        updateRoom(room);
+
         room.players.forEach((player) => {
             sendMessage(player.socket, {
                 type: 'storyStarted',
@@ -203,6 +205,45 @@ function handleMessage(socket, message) {
                 visitedScenes: room.visitedScenes
             });
         });
+    }
+
+    else if (type === 'chooseScene') {
+        const room = rooms.get(socket.roomCode);
+
+        if (!room || !room.started) {
+            return;
+        }
+
+        if (room.hostId !== socket.playerId) {
+            return;
+        }
+
+        const nextScene = message.nextScene;
+
+        // update shared scene
+        room.currentScene = nextScene;
+
+        // record scene if it hasn't been visited
+        if (!room.visitedScenes.includes(nextScene)) {
+            room.visitedScenes.push(nextScene);
+        }
+
+        console.log('updated current scene:', room.currentScene);
+
+        updateRoom(room);
+    }
+
+    else if (type === 'restartStory') {
+        const room = rooms.get(socket.roomCode);
+
+        if (!room || !room.started || room.hostId !== socket.playerId) {
+            return;
+        }
+
+        room.currentScene = 'beginning';
+        room.visitedScenes = ['beginning'];
+
+        updateRoom(room);
     }
 }
 

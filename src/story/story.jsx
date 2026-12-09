@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useMultiplayer } from '../multiplayer';
 import './story.css';
 
 const storyScenes = {
@@ -86,8 +87,20 @@ const storyScenes = {
 };
 
 export function Story() {
-    //load saved scene or start at beginning
-    const [currentScene, setCurrentScene] = useState(() => {
+    const [searchParams] = useSearchParams();
+
+    //check if multiplayer story
+    const isMultiplayer = searchParams.get('mode') === 'multiplayer';
+
+    // get shared multiplayer info
+    const {
+        room,
+        playerId,
+        sendRoomMessage
+    } = useMultiplayer();
+
+    // single player story state
+    const [singlePlayerScene, setSinglePlayerScene] = useState(() => {
         const savedScene = localStorage.getItem('dtCurrentScene');
 
         if (savedScene && storyScenes[savedScene]) {
@@ -98,7 +111,7 @@ export function Story() {
     });
 
     //keeps track of scenes
-    const [visitedScenes, setVisitedScenes] = useState(() => {
+    const [singlePlayerVisitedScenes, setSinglePlayerVisitedScenes] = useState(() => {
         const savedScenes = localStorage.getItem('dtVisitedScenes');
 
         if (savedScenes) {
@@ -108,32 +121,88 @@ export function Story() {
     });
 
     useEffect(() => {
-        localStorage.setItem('dtCurrentScene', currentScene);
-        localStorage.setItem('dtVisitedScenes', JSON.stringify(visitedScenes));
-    }, [currentScene, visitedScenes]);
+        localStorage.setItem('dtCurrentScene', singlePlayerScene);
+        localStorage.setItem('dtVisitedScenes', JSON.stringify(singlePlayerVisitedScenes));
+    }, [singlePlayerScene, singlePlayerVisitedScenes]);
+
+    // determine which scene to display
+    const currentScene = isMultiplayer
+        ? room?.currentScene || 'beginning'
+        : singlePlayerScene;
+    
+    const visitedScenes = isMultiplayer
+        ? room?.visitedScenes || ['beginning']
+        : singlePlayerVisitedScenes;
+    
+    const scene = storyScenes[currentScene] || storyScenes.beginning;
+    
+    // check if player is host
+    const isHost = room && playerId === room.hostId;
 
     //move to scene selected by player
     function chooseScene(nextScene) {
-        setCurrentScene(nextScene);
+        console.log('next scene:', nextScene);
+        console.log('multiplayer:', isMultiplayer);
+        console.log('host:', isHost);
+        
+        if (isMultiplayer) {
+            if (!isHost) {
+                return;
+            }
 
-        if (!visitedScenes.includes(nextScene)) {
-            setVisitedScenes([ ... visitedScenes, nextScene]);
+            sendRoomMessage({
+                type: 'chooseScene',
+                nextScene: nextScene
+            });
+        } else {
+            setSinglePlayerScene(nextScene);
+            if (!singlePlayerVisitedScenes.includes(nextScene)) {
+                setSinglePlayerVisitedScenes(previousScenes => [...previousScenes, nextScene]);
+            }
         }
     }
 
     //restart
     function restartStory() {
-        setCurrentScene('beginning');
-        setVisitedScenes(['beginning']);
+        if (isMultiplayer) {
+            if (!isHost) {
+                return;
+            }
+            sendRoomMessage({
+                type: 'restartStory'
+            });
+        } else {
+            setSinglePlayerScene('beginning');
+            setSinglePlayerVisitedScenes(['beginning']);
+        }
     }
-
-    const scene = storyScenes[currentScene];
+    
+    if (isMultiplayer && !room) {
+        return (
+            <main className="story-page container py-4">
+                <h1>Divergent Threads</h1>
+                <p>waiting for multiplayer room info...</p>
+                <Link to="/friends" className="btn btn-secondary">
+                return to friends</Link>
+            </main>
+        );
+    }
 
     return (
         <main className="story-page container py-4">
             <h1>Divergent Threads</h1>
             <p>Discover the truth behind your assigned role.</p>
 
+            {isMultiplayer && (
+                <p>
+                    Multiplayer room: <strong>{room.roomCode}</strong>
+                    <br />
+                    {isHost
+                        ? 'You are the host. You control the story.'
+                        : 'Waiting for the host to make a choice.'}
+                </p>
+            )}
+            
             <section className="story-container">
                 <h2>{scene.title}</h2>
                 <p>{scene.text}</p>
@@ -145,6 +214,7 @@ export function Story() {
                                 key={index}
                                 className="btn btn-primary m-2"
                                 onClick={() => chooseScene(choice.nextScene)}
+                                disabled={isMultiplayer && !isHost}
                             >
                                 {choice.text}
                             </button>
@@ -154,7 +224,11 @@ export function Story() {
                     <div>
                         <p>You have reached the end of this chapter!</p>
 
-                        <button className="btn btn-primary" onClick={restartStory}>Play again</button>
+                        <button 
+                            className="btn btn-primary" 
+                            onClick={restartStory}
+                            disabled={isMultiplayer && !isHost}
+                        >Play again</button>
                     </div>
                 )}
 
