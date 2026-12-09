@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useMultiplayer } from '../multiplayer';
 import './friends.css';
 
 const startingFriends = [
@@ -36,28 +37,18 @@ export function Friends() {
         }
     ]);
 
-    const navigate = useNavigate();
+    const {
+        connectionStatus,
+        room,
+        setRoom,
+        roomError,
+        setRoomError,
+        playerId,
+        playerName,
+        sendRoomMessage
+    } = useMultiplayer();
 
-    const socketRef = useRef(null);
-    const [connectionStatus, setConnectionStatus] = useState('connecting');
-
-    const [playerId] = useState(() => {
-        let savedId = localStorage.getItem('dtPlayerId');
-
-        if (!savedId) {
-            savedId = Date.now().toString() + Math.random().toString(36).slice(2);
-            localStorage.setItem('dtPlayerId', savedId);
-        }
-        return savedId;
-    });
-
-    const [playerName] = useState(() => {
-        return localStorage.getItem('userName') || 'Player';
-    });
-
-    const [room, setRoom] = useState(null);
     const [roomCodeInput, setRoomCodeInput] = useState('');
-    const [roomError, setRoomError] = useState('');
     
     useEffect(() => {
         if (!selectedFriend.online) {
@@ -87,52 +78,6 @@ export function Friends() {
         return () => clearInterval(timer);
     }, [selectedFriend]);
 
-    useEffect(() => {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const socket = new WebSocket(`${protocol}//${window.location.host}/ws`);
-
-        socketRef.current = socket;
-
-        socket.onopen = () => {
-            console.log('Connected to multiplayer server');
-            setConnectionStatus('connected');
-        };
-
-        socket.onmessage = (event) => {
-            console.log('received from server:', event.data);
-            const message = JSON.parse(event.data);
-
-            if (message.type === 'roomUpdate') {
-                setRoom(message);
-                setRoomError('');
-            }
-
-            else if (message.type === 'roomError') {
-                setRoomError(message.message);
-            }
-
-            else if (message.type === 'storyStarted') {
-                navigate(
-                    `/story?mode=multiplayer&room=${message.roomCode}`
-                );
-            }
-        };
-
-        socket.onclose = () => {
-            setConnectionStatus('disconnected');
-        };
-
-        socket.onerror = (error) => {
-            console.error('WebSocket error:', error);
-        };
-
-        return () => {
-            socket.close();
-            socketRef.current = null;
-        };
-    }, [navigate]);
-    
-
     function sendMessage(event) {
         event.preventDefault();
         if (messageInput.trim() === '') {
@@ -151,20 +96,6 @@ export function Friends() {
         ]);
         
         setMessageInput('');
-    }
-
-    function sendRoomMessage(message) {
-        const socket = socketRef.current;
-
-        console.log('sending message:', message);
-        console.log('socket ready state:', socket?.readyState);
-
-        if (socket && socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify(message));
-        } else {
-            setRoomError('Not connected to multiplayer server.');
-            console.log('socket is not open.');
-        }
     }
 
     function createRoom() {
