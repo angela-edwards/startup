@@ -137,3 +137,13 @@ For this deliverable I associate the votes with the logged in user. I stored the
 - [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
 - [x] **Stores data in MongoDB** - Stores both user and their characters. See database.js
 - [x] **Use MongoDB to store credentials** - Stores user and credentials. See database.js
+
+## WebSocket deliverable
+
+For this deliverable I used webSocket to update the votes on the frontend in realtime.
+
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [x] **Backend listens for WebSocket connection**
+- [x] **Frontend makes WebSocket connection**
+- [x] **Data sent over WebSocket connection**
+- [x] **WebSocket data displayed** - shared story mode and multiplayer rooms
