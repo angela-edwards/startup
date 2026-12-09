@@ -75,6 +75,10 @@ function removePlayer(socket) {
 function handleMessage(socket, message) {
     const { type } = message;
 
+    console.log('received message type:', type);
+    console.log('player ID:', socket.playerId);
+    console.log('room code:', socket.roomCode);
+
     if (type === 'createRoom') {
         // remove player from any previous room
         removePlayer(socket);
@@ -132,7 +136,7 @@ function handleMessage(socket, message) {
         if (!playerId) {
             sendMessage(socket, {
                 type: 'roomError',
-                messsage: 'Unable to identify player.'
+                message: 'Unable to identify player.'
             });
             return;
         }
@@ -148,7 +152,7 @@ function handleMessage(socket, message) {
         if (room.started) {
             sendMessage(socket, {
                 type: 'roomError',
-                mesasge: 'This story has already started.'
+                message: 'This story has already started.'
             });
             return;
         }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useMultiplayer } from '../multiplayer';
+import { useMultiplayer } from '../multiplayer/multiplayer';
 import './story.css';
 
 const storyScenes = {
@@ -144,7 +144,7 @@ export function Story() {
         console.log('next scene:', nextScene);
         console.log('multiplayer:', isMultiplayer);
         console.log('host:', isHost);
-        
+
         if (isMultiplayer) {
             if (!isHost) {
                 return;

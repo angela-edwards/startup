@@ -6,10 +6,7 @@ const url = `mongodb+srv://${config.userName}:${config.password}@${config.hostna
 const client = new MongoClient(url);
 const db = client.db('divergentThreads');
 const userCollection = db.collection('user');
-
-// future collections
-// const friendCollection = db.collection('friend');
-// const gameCollection = db.collection('game');
+const messageCollection = db.collection('message');
 
 (async function testConnection(){
    try {
@@ -54,15 +51,46 @@ async function updateUserRemoveAuth(user) {
    );
 }
 
-// future functions
-// friends: sendFriendRequest(), acceptFriendRequest(), removeFriend(), getFriends()
-// multiplayer: createGameRoom(), joinGameRoom(), getGameRoom(), updateGameRoom(), deleteGameRoom()
+//search for users by username
+async function searchUsers(username, currentUserId) {
+   return userCollection.find({
+      username: { $regex: username, $options: 'i' },
+      id: { $ne: currentUserId }
+   }).project({
+      id: 1,
+      username: 1
+   }).toArray();
+}
+
+// get user by ID
+async function getUserById(id) {
+   return userCollection.findOne({ id: id});
+}
+
+// save message
+async function addMessage(message) {
+   await messageCollection.insertOne(message);
+}
+
+// retrieve messages between two users
+async function getMessages(userId, friendId) {
+   return messageCollection.find({
+      $or: [
+         { senderId: userId, receiverId: friendId },
+         { senderId: friendId, receiverId: userId }
+      ]
+   }).sort({ timestamp: 1 }).toArray();
+}
 
 module.exports = {
-   getUser,
-   getUserByToken,
-   getUserByUsername,
-   addUser,
-   updateUser,
-   updateUserRemoveAuth
+    getUser,
+    getUserByToken,
+    getUserByUsername,
+    getUserById,
+    addUser,
+    updateUser,
+    updateUserRemoveAuth,
+    searchUsers,
+    addMessage,
+    getMessages
 };

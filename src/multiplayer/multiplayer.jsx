@@ -1,10 +1,23 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    useRef
+} from 'react';
+
 import { useNavigate } from 'react-router-dom';
 
 const MultiplayerContext = createContext(null);
 
 export function MultiplayerProvider({ children }) {
     const navigate = useNavigate();
+
+    const navigateRef = useRef(navigate);
+
+    useEffect(() => {
+        navigateRef.current = navigate;
+    }, [navigate]);
 
     const socketRef = useRef(null);
 
@@ -14,8 +27,11 @@ export function MultiplayerProvider({ children }) {
 
     const [playerId] = useState(() => {
         let savedId = localStorage.getItem('dtPlayerId');
-         if (!savedId) {
-            savedId = Date.now().toString() + Math.random().toString(36).slice(2);
+
+        if (!savedId) {
+            savedId = Date.now().toString() +
+                Math.random().toString(36).slice(2);
+
             localStorage.setItem('dtPlayerId', savedId);
         }
 
@@ -26,12 +42,29 @@ export function MultiplayerProvider({ children }) {
         return localStorage.getItem('userName') || 'Player';
     });
 
-    // connect to the multiplayer server
-    useEffect(() => {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const socket = new WebSocket(`${protocol}//${window.location.host}/ws`);
+    // Connect to the multiplayer server
+    function connectSocket() {
+        // Don't create another connection if one already exists
+        if (
+            socketRef.current &&
+            (
+                socketRef.current.readyState === WebSocket.OPEN ||
+                socketRef.current.readyState === WebSocket.CONNECTING
+            )
+        ) {
+            return;
+        }
+
+        const protocol = window.location.protocol === 'https:'
+            ? 'wss:'
+            : 'ws:';
+
+        const socket = new WebSocket(
+            `${protocol}//${window.location.host}/ws`
+        );
 
         socketRef.current = socket;
+        setConnectionStatus('connecting');
 
         socket.onopen = () => {
             console.log('Connected to multiplayer server');
@@ -47,42 +80,63 @@ export function MultiplayerProvider({ children }) {
                 setRoom(message);
                 setRoomError('');
             }
-
             else if (message.type === 'roomError') {
                 setRoomError(message.message);
             }
-
             else if (message.type === 'storyStarted') {
-                navigate(`/story?mode=multiplayer&room=${message.roomCode}`);
+                navigateRef.current(
+                    `/story?mode=multiplayer&room=${message.roomCode}`
+                );
             }
         };
 
         socket.onclose = () => {
-            setConnectionStatus('disconnected');
+            if (socketRef.current === socket) {
+                socketRef.current = null;
+                setConnectionStatus('disconnected');
+            }
         };
 
         socket.onerror = (error) => {
             console.error('WebSocket error:', error);
         };
+    }
+
+    // Connect when the application first loads
+    useEffect(() => {
+        connectSocket();
 
         return () => {
-            socket.close();
+            socketRef.current?.close();
             socketRef.current = null;
         };
-    }, [navigate]);
+    }, []);
 
-    // send a message to the server
+    // Disconnect when logging out
+    function disconnectSocket() {
+        if (socketRef.current) {
+            socketRef.current.close();
+            socketRef.current = null;
+        }
+
+        setRoom(null);
+        setRoomError('');
+        setConnectionStatus('disconnected');
+    }
+
+    // Send a message to the server
     function sendRoomMessage(message) {
         const socket = socketRef.current;
 
         if (socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify(message));
-        } else {
+        }
+        else {
             setRoomError('Not connected to multiplayer server.');
         }
     }
 
-    // share multiplayer information with other components
+    // Share multiplayer information with other components
     const value = {
         connectionStatus,
         room,
@@ -91,7 +145,9 @@ export function MultiplayerProvider({ children }) {
         setRoomError,
         playerId,
         playerName,
-        sendRoomMessage
+        sendRoomMessage,
+        disconnectSocket,
+        connectSocket
     };
 
     return (

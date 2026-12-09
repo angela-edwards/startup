@@ -107,6 +107,31 @@
     background-color: #c9a746;
 }
 
+.logout-button {
+    background-color: #8068c9;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 18px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.logout-button:hover {
+    background-color: #6d55b5;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+}
+
+.logout-button:active {
+    transform: translateY(0);
+}
+
 
 /* responsive design */
 

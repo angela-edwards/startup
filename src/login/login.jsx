@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMultiplayer } from '../multiplayer/multiplayer';
 import './login.css';
 import '../style.css';
 
 export function Login() {
   const navigate = useNavigate();
+  const { connectSocket } = useMultiplayer();
   const [message, setMessage] = useState('');
   
   async function handleLogin(event) {
@@ -38,6 +40,13 @@ export function Login() {
         const user = await response.json();
 
         localStorage.setItem('userName', user.username);
+
+        localStorage.setItem('account', JSON.stringify({
+            username: user.username,
+            email: user.email
+        }));
+
+        connectSocket();
 
         const characterResponse = await fetch('/api/characters/me', {
             credentials: 'include'
@@ -118,7 +127,7 @@ export function Login() {
                 <form id="login-form" onSubmit={handleLogin}>
                     <label htmlFor="login-email" className="form-label">Email</label>
                     <input
-                        type="text"
+                        type="email"
                         id="login-email"
                         name="email"
                         className="form-control"

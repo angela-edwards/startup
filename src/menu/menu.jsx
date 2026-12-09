@@ -120,16 +120,15 @@ export function Menu() {
 
                 <button className="menu-button" onClick={() => navigate('/character')}>my character</button>
             </section>
-            <section className="menu-card">
+            {/* <section className="menu-card">
                 <h2>friends</h2>
-                <p>join friend's game or invite friends to play.</p>
+                <p>search for friends, manage friend requests, and chat.</p>
                 <button className="menu-button" onClick={() => navigate('/friends')}>friends</button>
-            </section>
+            </section> */} 
             <section className="menu-card">
                 <h2>multiplayer game</h2>
-                <p>shared story games will appear here.</p>
-                <p id="multiplayer-status">connection: {connectionStatus}</p>
-                <button className="menu-button" onClick={() => navigate('/friends')}>explore</button>
+                <p>create a room or join a friend's shared story game.</p>
+                <button className="menu-button" onClick={() => navigate('/multiplayer')}>explore</button>
             </section>
         </div>
     </main>

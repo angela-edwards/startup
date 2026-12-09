@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useMultiplayer } from '../multiplayer';
+import { useMultiplayer } from '../multiplayer/multiplayer';
 import './friends.css';
 
 const startingFriends = [

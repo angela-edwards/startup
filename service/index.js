@@ -182,6 +182,14 @@ apiRouter.post('/characters', verifyAuth, async (req, res) => {
     res.send(req.user.character);
 });
 
+// check whether the user is logged in
+apiRouter.get('/auth/me', verifyAuth, (req, res) => {
+    res.send({
+        username: req.user.username,
+        email: req.user.email
+    });
+});
+
 // retrieve logged-in user's character
 apiRouter.get('/characters/me', verifyAuth, (req, res) => {
     if (!req.user.character) {
